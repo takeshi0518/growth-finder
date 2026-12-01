@@ -25,6 +25,20 @@ export async function generateFeedbackAction(
     const supabase = await createClient();
     const { orgId } = await requireAdmin(supabase);
 
+    // APIを呼ぶ前に1回分を消費する(失敗した呼び出しも費用が発生するため回数に含める)
+    const { data: allowed, error: quotaError } = await supabase.rpc(
+      'consume_ai_feedback_quota'
+    );
+    if (quotaError) throw new Error('利用回数の確認に失敗しました');
+    if (!allowed) {
+      return {
+        status: 'rate_limited',
+        turns: [],
+        toolCalls: [],
+        latencyMs: Date.now() - startedAt,
+      };
+    }
+
     const toolRegistry: Record<string, () => Promise<unknown>> = {
       getPreviousEvaluation: () =>
         getPreviousEvaluation(supabase, staffId, orgId),

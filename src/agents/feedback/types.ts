@@ -29,6 +29,12 @@ export type FeedbackResult =
       latencyMs: number;
     }
   | {
+      status: 'rate_limited';
+      turns: TurnLog[];
+      toolCalls: ToolCallLog[];
+      latencyMs: number;
+    }
+  | {
       status: 'error';
       error: string;
       turns: TurnLog[];

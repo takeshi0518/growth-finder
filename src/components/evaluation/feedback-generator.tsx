@@ -86,6 +86,13 @@ function FeedbackResultView({ result }: { result: FeedbackResult }) {
           フィードバックを生成できませんでした。もう一度お試しください。
         </p>
       );
+    case 'rate_limited':
+      return (
+        <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+          <Icons.CircleAlert />
+          本日の生成回数の上限(1日10回)に達しました。明日以降に再度お試しください。
+        </p>
+      );
     case 'error':
       return (
         <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
